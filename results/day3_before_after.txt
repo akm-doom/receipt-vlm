@@ -1,0 +1,28 @@
+BEFORE:
+```json
+{
+  "items": [
+    {
+      "name": "REAL GANACHE",
+      "qty": "1",
+      "price": "16,500"
+    },
+    {
+      "name": "EGG TART",
+      "qty": "1",
+      "price": "13,000"
+    },
+    {
+      "name": "PIZZA TOAST",
+      "qty": "1",
+      "price": "16,000"
+    }
+  ],
+  "subtotal": "45,500",
+  "tax": "0",
+  "total": "45,500"
+}
+```
+
+AFTER:
+{"items": [{"name": "REAL GANACHE", "qty": "1", "price": "16,500"}, {"name": "EGG TART", "qty": "1", "price": "13,000"}, {"name": "PIZZA TOAST", "qty": "1", "price": "16,000"}], "subtotal": "", "tax": "", "total": "45,500"}

@@ -1,0 +1,12 @@
+{
+  "raw": {
+    "subtotal_f1": 91.7,
+    "tax_f1": 94.0,
+    "total_f1": 95.3,
+    "items_f1": 92.2,
+    "exact_match": 74.0,
+    "valid_json": 100.0,
+    "sec_per_image": 3.3
+  },
+  "repaired": null
+}
