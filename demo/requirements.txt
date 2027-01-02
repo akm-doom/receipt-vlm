@@ -1,0 +1,7 @@
+unsloth
+fastapi
+uvicorn
+python-multipart
+json-repair
+rapidfuzz
+pillow
