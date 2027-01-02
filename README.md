@@ -21,6 +21,38 @@ CORD-v2 test set, 100 receipts. All three methods were scored with the same scri
 - **Speed:** the fine-tuned model is faster mainly because it writes one compact line of JSON. The base model spread its JSON over many lines inside a code fence. The two runs also used different inference libraries (Unsloth vs plain Transformers), so don't read the speed difference as a pure model comparison.
 - **The OCR + rules baseline** finds the numbers with keyword rules. It can't extract line items, and OCR misreads break the keywords (for example `Subtota]`, `ToTaL`, `tak`). That's why it scores so low.
 
+### Training and evaluation (offline, Kaggle T4)
+
+```mermaid
+flowchart TD
+    A["CORD-v2 receipts<br/>800 train / 100 val / 100 test"] --> B["Flat JSON schema<br/>items, subtotal, tax, total"]
+    B --> C["LoRA fine-tune<br/>Qwen3-VL-2B + Unsloth, 2 epochs"]
+    C -- "push adapters" --> H[("Hugging Face Hub<br/>epoch 1 + epoch 2")]
+    C --> D{"Pick checkpoint<br/>on validation set"}
+    D -- "higher item F1" --> E["Test once<br/>100 receipts, score.py"]
+    P["Baseline 1<br/>prompt only"] --> E
+    O["Baseline 2<br/>EasyOCR + rules"] --> E
+    E --> R["Results table<br/>+ error analysis"]
+```
+
+### Serving (FastAPI)
+
+```mermaid
+flowchart TD
+    U["Browser or curl"] -- "POST /extract<br/>image" --> T["Cloudflare<br/>quick tunnel"]
+    T --> S["FastAPI + Uvicorn<br/>Kaggle T4"]
+    subgraph X ["Inside POST /extract"]
+        direction LR
+        I["Open image<br/>type check, EXIF fix"] --> M["Qwen3-VL-2B + LoRA<br/>GPU lock, greedy"]
+        M --> J["Parse JSON<br/>repair if broken"]
+    end
+    S --> I
+    HF[("Hugging Face Hub<br/>LoRA adapter")] -. "loaded at startup" .-> M
+    J -- "JSON response" --> U
+```
+
+The server also has `GET /health`, the upload page at `/`, and automatic API docs at `/docs`.
+
 ## How it works
 
 ```
@@ -92,3 +124,6 @@ Number of test receipts (out of 100) with each type of error. One receipt can ha
 ## Credits
 
 [CORD-v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) (Park et al., CC BY 4.0) · [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) (Qwen team, Apache 2.0) · [Unsloth](https://github.com/unslothai/unsloth) · Hugging Face Transformers, TRL, PEFT · EasyOCR · FastAPI
+
+
+
